@@ -15,8 +15,8 @@ public class OpenApiConfig {
 	public OpenAPI examOpenApi() {
 		return new OpenAPI()
 			.info(new Info()
-				.title("Exam Application API")
+				.title("Mock Test Application APIs")
 				.version("v1")
-				.description("REST API for user signup, signin, and session-based authentication"));
+				.description("REST APIs for user signup, signin, and others."));
 	}
 }
