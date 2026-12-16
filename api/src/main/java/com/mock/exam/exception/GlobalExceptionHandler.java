@@ -10,6 +10,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 /**
  * Centralized exception handler translating domain and security exceptions into structured JSON responses.
@@ -23,6 +24,14 @@ public class GlobalExceptionHandler {
 		HttpServletRequest request
 	) {
 		return buildErrorResponse(HttpStatus.CONFLICT, ex.getMessage(), request);
+	}
+
+	@ExceptionHandler(ResourceNotFoundException.class)
+	public ResponseEntity<ApiErrorResponse> handleResourceNotFound(
+		ResourceNotFoundException ex,
+		HttpServletRequest request
+	) {
+		return buildErrorResponse(HttpStatus.NOT_FOUND, ex.getMessage(), request);
 	}
 
 	@ExceptionHandler(InvalidRequestException.class)
@@ -39,6 +48,18 @@ public class GlobalExceptionHandler {
 		HttpServletRequest request
 	) {
 		return buildErrorResponse(HttpStatus.BAD_REQUEST, "Malformed or missing request body", request);
+	}
+
+	@ExceptionHandler(MethodArgumentTypeMismatchException.class)
+	public ResponseEntity<ApiErrorResponse> handleTypeMismatch(
+		MethodArgumentTypeMismatchException ex,
+		HttpServletRequest request
+	) {
+		return buildErrorResponse(
+			HttpStatus.BAD_REQUEST,
+			"Invalid value for parameter '" + ex.getName() + "'",
+			request
+		);
 	}
 
 	@ExceptionHandler(AuthenticationException.class)
