@@ -37,7 +37,7 @@ public class SecurityConfig {
 		"/v3/api-docs",
 		"/v3/api-docs/**",
 		"/v3/api-docs.yaml",
-		"/error"
+		"/error","/api/exam-master/**"
 	};
 
 	private final SessionAuthFilter sessionAuthFilter;
