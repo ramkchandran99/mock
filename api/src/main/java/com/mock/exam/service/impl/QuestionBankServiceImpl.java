@@ -11,11 +11,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
+
+import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
-/**
- * Default implementation of {@link QuestionBankService} backed by JPA.
- */
 @Service
 @RequiredArgsConstructor
 public class QuestionBankServiceImpl implements QuestionBankService {
@@ -26,8 +25,19 @@ public class QuestionBankServiceImpl implements QuestionBankService {
 	@Override
 	@Transactional
 	public QuestionBankResponse save(QuestionBankRequest request) {
-		QuestionBank entity = new QuestionBank();
-		applyRequest(entity, request);
+		QuestionBank entity;
+		if (request.id() > 0) {
+			entity = findEntityById(request.id());
+		} else {
+			entity = new QuestionBank();
+		}
+		entity.setAnswer(request.answer());
+		entity.setCategory(request.category());
+		entity.setChoices(objectMapper.writeValueAsString(request.choices()));
+		entity.setExplaination(request.explaination());
+		entity.setId(request.id());
+		entity.setQuestion(request.question());
+		entity.setSubCategory(request.subCategory());
 		return toResponse(questionBankRepository.save(entity));
 	}
 
@@ -38,14 +48,6 @@ public class QuestionBankServiceImpl implements QuestionBankService {
 	}
 
 	@Override
-	@Transactional
-	public QuestionBankResponse update(Long id, QuestionBankRequest request) {
-		QuestionBank existing = findEntityById(id);
-		applyRequest(existing, request);
-		return toResponse(questionBankRepository.save(existing));
-	}
-
-	@Override
 	@Transactional(readOnly = true)
 	public List<QuestionBankResponse> getAll(String category, String subCategory) {
 		boolean hasCategory = StringUtils.hasText(category);
@@ -53,14 +55,10 @@ public class QuestionBankServiceImpl implements QuestionBankService {
 
 		List<QuestionBank> entities;
 		if (hasCategory && hasSubCategory) {
-			entities = questionBankRepository.findByCategoryIgnoreCaseAndSubCategoryIgnoreCase(
-				category.trim(),
-				subCategory.trim()
-			);
+			entities = questionBankRepository.findByCategoryIgnoreCaseAndSubCategoryIgnoreCase(category.trim(),
+					subCategory.trim());
 		} else if (hasCategory) {
 			entities = questionBankRepository.findByCategoryIgnoreCase(category.trim());
-		} else if (hasSubCategory) {
-			entities = questionBankRepository.findBySubCategoryIgnoreCase(subCategory.trim());
 		} else {
 			entities = questionBankRepository.findAll();
 		}
@@ -71,32 +69,12 @@ public class QuestionBankServiceImpl implements QuestionBankService {
 	private QuestionBank findEntityById(Long id) {
 		long validId = ServiceValidationHelper.requirePositiveId(id, "QuestionBank ID");
 		return questionBankRepository.findById(validId)
-			.orElseThrow(() -> new ResourceNotFoundException("QuestionBank not found with id: " + validId));
-	}
-
-	private void applyRequest(QuestionBank entity, QuestionBankRequest request) {
-		ServiceValidationHelper.requireNonNullRequest(request, "QuestionBank request");
-		entity.setQuestion(ServiceValidationHelper.requireNonBlank(request.question(), "question"));
-		entity.setChoices(ServiceValidationHelper.validateOptionalJson(request.choices(), "choices", objectMapper));
-		entity.setAnswer(ServiceValidationHelper.requireNonBlank(request.answer(), "answer"));
-		entity.setExplaination(ServiceValidationHelper.trimToNull(request.explaination()));
-		entity.setCategory(ServiceValidationHelper.trimToNull(request.category()));
-		entity.setSubCategory(ServiceValidationHelper.trimToNull(request.subCategory()));
+				.orElseThrow(() -> new ResourceNotFoundException("QuestionBank not found with id: " + validId));
 	}
 
 	private QuestionBankResponse toResponse(QuestionBank entity) {
-		return new QuestionBankResponse(
-			entity.getId(),
-			entity.getQuestion(),
-			entity.getChoices(),
-			entity.getAnswer(),
-			entity.getExplaination(),
-			entity.getCategory(),
-			entity.getSubCategory(),
-			entity.getCreatedAt(),
-			entity.getUpdatedAt(),
-			entity.getCreatedBy(),
-			entity.getUpdatedBy()
-		);
+		return new QuestionBankResponse(entity.getId(), entity.getQuestion(),
+				objectMapper.readValue(entity.getChoices(), new TypeReference<>() {
+				}), entity.getAnswer(), entity.getExplaination(), entity.getCategory(), entity.getSubCategory());
 	}
 }

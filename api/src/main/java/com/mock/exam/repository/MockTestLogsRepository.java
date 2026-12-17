@@ -4,9 +4,7 @@ import com.mock.exam.model.MockTestLogs;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-/**
- * Spring Data JPA repository for {@link MockTestLogs} persistence operations.
- */
+
 public interface MockTestLogsRepository extends JpaRepository<MockTestLogs, Long> {
 
 	List<MockTestLogs> findByUserId(long userId);

@@ -12,9 +12,6 @@ import org.springframework.data.annotation.LastModifiedBy;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
-/**
- * Base mapped superclass providing JPA auditing fields for persistent entities.
- */
 @Getter
 @Setter
 @MappedSuperclass

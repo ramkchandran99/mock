@@ -1,18 +1,20 @@
 package com.mock.exam.service.impl;
 
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.mock.exam.dto.ExamMasterRequest;
 import com.mock.exam.dto.ExamMasterResponse;
 import com.mock.exam.exception.ResourceNotFoundException;
 import com.mock.exam.model.ExamMaster;
 import com.mock.exam.repository.ExamMasterRepository;
 import com.mock.exam.service.ExamMasterService;
-import java.util.List;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.StringUtils;
+import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
 @Service
@@ -22,6 +24,14 @@ public class ExamMasterServiceImpl implements ExamMasterService {
 
 	private final ExamMasterRepository examMasterRepository;
 	private final ObjectMapper objectMapper;
+
+	private ExamMasterResponse toResponse(ExamMaster entity) {
+		return new ExamMasterResponse(entity.getId(), entity.getExamName(), entity.getExamStage(),
+				entity.getDescription(), objectMapper.readValue(entity.getSections(), new TypeReference<>() {
+				}), objectMapper.readValue(entity.getMarks(), new TypeReference<>() {
+				}), objectMapper.readValue(entity.getTime(), new TypeReference<>() {
+				}), entity.getTotalTime(), entity.getTotalMarks());
+	}
 
 	public ExamMaster saveAndUpdate(ExamMasterRequest request) {
 		try {
@@ -66,30 +76,4 @@ public class ExamMasterServiceImpl implements ExamMasterService {
 				.orElseThrow(() -> new ResourceNotFoundException("ExamMaster not found with id: " + validId));
 	}
 
-	private void applyRequest(ExamMaster entity, ExamMasterRequest request) {
-		ServiceValidationHelper.requireNonNullRequest(request, "ExamMaster request");
-		entity.setExamName(ServiceValidationHelper.requireNonBlank(request.examName(), "examName"));
-		entity.setExamStage(ServiceValidationHelper.trimToNull(request.examStage()));
-		entity.setDescription(ServiceValidationHelper.trimToNull(request.description()));
-		entity.setSections(
-				ServiceValidationHelper.validateOptionalJson(request.sections().toString(), "sections", objectMapper));
-		entity.setMarks(
-				ServiceValidationHelper.validateOptionalJson(request.marks().toString(), "marks", objectMapper));
-		entity.setTime(ServiceValidationHelper.validateOptionalJson(request.time().toString(), "time", objectMapper));
-		entity.setTotalTime(ServiceValidationHelper.nonNegativeOrZero(request.totalTime(), "totalTime"));
-		entity.setTotalMarks(ServiceValidationHelper.nonNegativeOrZero(request.totalMarks(), "totalMarks"));
-	}
-
-	private ExamMasterResponse toResponse(ExamMaster entity) {
-		return new ExamMasterResponse(
-				entity.getId(),
-				entity.getExamName(),
-				entity.getExamStage(),
-				entity.getDescription(),
-				entity.getSections(),
-				entity.getMarks(),
-				entity.getTime(),
-				entity.getTotalTime(),
-				entity.getTotalMarks());
-	}
 }

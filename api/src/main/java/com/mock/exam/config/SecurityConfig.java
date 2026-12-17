@@ -22,23 +22,17 @@ import org.springframework.security.web.context.HttpSessionSecurityContextReposi
 import org.springframework.security.web.context.SecurityContextRepository;
 
 /**
- * Spring Security configuration defining public routes, session persistence, and auth filter wiring.
+ * Spring Security configuration defining public routes, session persistence,
+ * and auth filter wiring.
  */
 @Configuration
 @EnableWebSecurity
 @RequiredArgsConstructor
 public class SecurityConfig {
 
-	private static final String[] PUBLIC_ENDPOINTS = {
-		"/api/auth/signup",
-		"/api/auth/signin",
-		"/swagger-ui.html",
-		"/swagger-ui/**",
-		"/v3/api-docs",
-		"/v3/api-docs/**",
-		"/v3/api-docs.yaml",
-		"/error","/api/exam-master/**"
-	};
+	private static final String[] PUBLIC_ENDPOINTS = { "/api/auth/signup", "/api/auth/signin", "/swagger-ui.html",
+			"/swagger-ui/**", "/v3/api-docs", "/v3/api-docs/**", "/v3/api-docs.yaml", "/error", "/api/exam-master/**",
+			"/api/question-bank/**" };
 
 	private final SessionAuthFilter sessionAuthFilter;
 	private final RestAuthenticationEntryPoint authenticationEntryPoint;
@@ -55,10 +49,8 @@ public class SecurityConfig {
 	}
 
 	@Bean
-	public DaoAuthenticationProvider daoAuthenticationProvider(
-		AppUserDetailsService userDetailsService,
-		PasswordEncoder passwordEncoder
-	) {
+	public DaoAuthenticationProvider daoAuthenticationProvider(AppUserDetailsService userDetailsService,
+			PasswordEncoder passwordEncoder) {
 		DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailsService);
 		provider.setPasswordEncoder(passwordEncoder);
 		return provider;
@@ -70,29 +62,20 @@ public class SecurityConfig {
 	}
 
 	@Bean
-	public SecurityFilterChain securityFilterChain(
-		HttpSecurity http,
-		DaoAuthenticationProvider daoAuthenticationProvider,
-		SecurityContextRepository securityContextRepository
-	) {
+	public SecurityFilterChain securityFilterChain(HttpSecurity http,
+			DaoAuthenticationProvider daoAuthenticationProvider, SecurityContextRepository securityContextRepository) {
 		return http
-			// Disabled for stateless/API JSON clients; enable if browser form CSRF protection is required.
-			.csrf(AbstractHttpConfigurer::disable)
-			.httpBasic(AbstractHttpConfigurer::disable)
-			.formLogin(AbstractHttpConfigurer::disable)
-			.logout(AbstractHttpConfigurer::disable)
-			.authenticationProvider(daoAuthenticationProvider)
-			.securityContext(context -> context.securityContextRepository(securityContextRepository))
-			.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
-			.exceptionHandling(exceptions -> exceptions
-				.authenticationEntryPoint(authenticationEntryPoint)
-				.accessDeniedHandler(accessDeniedHandler)
-			)
-			.authorizeHttpRequests(auth -> auth
-				.requestMatchers(PUBLIC_ENDPOINTS).permitAll()
-				.anyRequest().authenticated()
-			)
-			.addFilterBefore(sessionAuthFilter, AuthorizationFilter.class)
-			.build();
+				// Disabled for stateless/API JSON clients; enable if browser form CSRF
+				// protection is required.
+				.csrf(AbstractHttpConfigurer::disable).httpBasic(AbstractHttpConfigurer::disable)
+				.formLogin(AbstractHttpConfigurer::disable).logout(AbstractHttpConfigurer::disable)
+				.authenticationProvider(daoAuthenticationProvider)
+				.securityContext(context -> context.securityContextRepository(securityContextRepository))
+				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
+				.exceptionHandling(exceptions -> exceptions.authenticationEntryPoint(authenticationEntryPoint)
+						.accessDeniedHandler(accessDeniedHandler))
+				.authorizeHttpRequests(
+						auth -> auth.requestMatchers(PUBLIC_ENDPOINTS).permitAll().anyRequest().authenticated())
+				.addFilterBefore(sessionAuthFilter, AuthorizationFilter.class).build();
 	}
 }

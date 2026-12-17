@@ -13,19 +13,13 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/**
- * JPA entity representing an application user in the {@code app_users} table.
- */
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 @Entity
-@Table(
-	name = "app_users",
-	uniqueConstraints = @UniqueConstraint(name = "uk_app_users_username", columnNames = "username")
-)
+@Table(name = "app_users", uniqueConstraints = @UniqueConstraint(name = "uk_app_users_username", columnNames = "username"))
 public class AppUser extends Auditable {
 
 	@Id

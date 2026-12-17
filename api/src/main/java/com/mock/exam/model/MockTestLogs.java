@@ -37,6 +37,9 @@ public class MockTestLogs extends Auditable {
 	@Column(name = "pending_time_sec")
 	private int pendingTimeInSec;
 
+	@Column(name = "total_questions")
+	private int totalQuestions;
+
 	@Column(name = "questions_answered")
 	private int questionsAnswered;
 
@@ -58,7 +61,7 @@ public class MockTestLogs extends Auditable {
 	@JdbcTypeCode(SqlTypes.JSON)
 	@Column(name = "sec_marks", columnDefinition = "JSONB")
 	private String sectionalMarks;
-	
+
 	@JdbcTypeCode(SqlTypes.JSON)
 	@Column(name = "sec_minus_marks", columnDefinition = "JSONB")
 	private String sectionalMinusMarks;
